@@ -183,19 +183,19 @@ function FormularioQuestionario({ onFechar, distritos = [], distritoSelecionado 
             <h3 ref={tituloRef} tabIndex={-1}>Obrigado pela participação!</h3>
             <p>Suas respostas foram registradas e contribuirão para compreender as condições de saneamento da região.</p>
             <div className="revisao-territorio"><MapPin size={20} aria-hidden="true" /><strong>{territorio.nome}</strong></div>
-            <p className="questionario-confirmado"><CircleCheck size={16} aria-hidden="true" />Registro confirmado</p>
+            <p className="questionario-confirmado"><CircleCheck size={16} aria-hidden="true" /><span>Registro confirmado</span></p>
           </div> : !territorio ? <>
             <div className="questionario-introducao"><h3 ref={tituloRef} tabIndex={-1}>Compartilhe sua experiência</h3><p>Compartilhe sua experiência com o saneamento da região. Suas respostas ajudarão a complementar os indicadores existentes e compreender a realidade vivenciada pela população.</p></div>
             <div className="questionario-regiao"><p className="questionario-rotulo">Região avaliada</p><SeletorDistrito distritos={distritos} value={distritoQuestionario} onChange={setDistritoQuestionario} label="Distrito do questionário" /><p>Esta escolha não altera o mapa. Para trocá-la após iniciar, será necessário reiniciar.</p></div>
             <p className="questionario-aviso">Você poderá revisar suas respostas antes de confirmar o envio.</p>
           </> : <>
-            <div className="questionario-territorio"><p><MapPin size={16} aria-hidden="true" /><strong>{territorio.nome}</strong><LockKeyhole size={14} aria-label="Distrito fixado" /></p><button type="button" className="questionario-reiniciar" disabled={enviando} onClick={() => descartar()}><RotateCcw size={16} aria-hidden="true" />Reiniciar</button></div>
+            <div className="questionario-territorio"><p><MapPin size={16} aria-hidden="true" /><strong>{territorio.nome}</strong><LockKeyhole size={14} aria-label="Distrito fixado" /></p><button type="button" className="questionario-reiniciar" disabled={enviando} onClick={() => descartar()}><RotateCcw size={16} aria-hidden="true" /><span>Reiniciar</span></button></div>
             <div className="questionario-progresso"><div className="questionario-progresso-info"><span>{revisao ? 'Revisão das respostas' : pergunta.dimensao}</span><span>{revisao ? 'Concluído' : `Pergunta ${etapa + 1} de ${perguntas.length}`}</span></div><div className="questionario-progresso-trilho" role="progressbar" aria-label="Progresso do questionário" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progresso}><div className="questionario-progresso-preenchido" style={{ width: `${progresso}%` }} /></div></div>
-            {enviando && <p ref={statusRef} tabIndex={-1} className="questionario-status" role="status"><LoaderCircle size={20} aria-hidden="true" />Enviando respostas. Aguarde a confirmação e mantenha esta página aberta.</p>}
-            {erro && <p ref={statusRef} tabIndex={-1} className="questionario-erro" role="alert">{erro}</p>}
-            {!enviando && !erro && envioIncerto && <p className="questionario-aviso">O envio anterior pode ter sido registrado. Uma nova tentativa pode duplicar sua participação.</p>}
+            {enviando && <p ref={statusRef} tabIndex={-1} className="questionario-status" role="status"><LoaderCircle size={20} aria-hidden="true" /><span>Enviando respostas. Aguarde a confirmação e mantenha esta página aberta.</span></p>}
+            {erro && <p ref={statusRef} tabIndex={-1} className="questionario-erro" role="alert"><span>{erro}</span></p>}
+            {!enviando && !erro && envioIncerto && <p className="questionario-aviso"><span>O envio anterior pode ter sido registrado. Uma nova tentativa pode duplicar sua participação.</span></p>}
             {revisao ? <RevisaoRespostas payload={revisao} territorio={territorio} onEditar={editar} disabled={enviando} tituloRef={tituloRef} /> : <div className="questionario-pergunta" key={pergunta.id}>
-              <h3 id="questionario-pergunta-titulo" ref={tituloRef} tabIndex={-1}>{pergunta.titulo}</h3>
+              <h3 id="questionario-pergunta-titulo" ref={tituloRef} tabIndex={-1}><span>{pergunta.titulo}</span></h3>
               {pergunta.tipo === 'categoria' && <div className={`questionario-opcoes ${pergunta.opcoes.every((o) => o.texto.length < 28) ? 'curtas' : ''}`} role="radiogroup" aria-labelledby="questionario-pergunta-titulo">
                 {pergunta.opcoes.map((opcao) => {
                   const Icone = { sim: Check, nao: X, nao_sei: CircleHelp }[opcao.valor];
@@ -206,14 +206,38 @@ function FormularioQuestionario({ onFechar, distritos = [], distritoSelecionado 
                 })}
               </div>}
               {pergunta.tipo === 'nota' && <EscalaAvaliacao value={valor} onChange={(nota) => selecionar(pergunta.id, nota)} minLabel={pergunta.minimo} maxLabel={pergunta.maximo} labelId="questionario-pergunta-titulo" disabled={enviando} />}
-              {pergunta.tipo === 'texto' && <><p id="questionario-comentario-ajuda">Opcional. Não inclua nomes, endereços completos ou informações pessoais.</p><textarea aria-labelledby="questionario-pergunta-titulo" aria-describedby="questionario-comentario-ajuda questionario-contador" rows={5} maxLength={pergunta.limite} value={valor ?? ''} placeholder={pergunta.placeholder} onChange={(e) => selecionar(pergunta.id, e.target.value)} /><p id="questionario-contador" className="questionario-contador" aria-live="polite">{[...(valor ?? '')].length} / {pergunta.limite} caracteres</p></>}
+              {pergunta.tipo === 'texto' && <><p id="questionario-comentario-ajuda">Opcional. Não inclua nomes, endereços completos ou informações pessoais.</p><textarea aria-labelledby="questionario-pergunta-titulo" aria-describedby="questionario-comentario-ajuda questionario-contador" rows={5} maxLength={pergunta.limite} value={valor ?? ''} placeholder={pergunta.placeholder} onChange={(e) => selecionar(pergunta.id, e.target.value)} /><p id="questionario-contador" className="questionario-contador" aria-live="polite"><span>{`${[...(valor ?? '')].length} / ${pergunta.limite} caracteres`}</span></p></>}
             </div>}
           </>}
         </div>
         <footer className="questionario-footer">
-          {registro ? <button type="button" className="questionario-botao-principal" onClick={() => descartar(true)}><Map size={18} aria-hidden="true" />Retornar ao mapa</button> : !territorio ? <button type="button" className="questionario-botao-principal" disabled={!distritoValido} onClick={() => { if (distritoValido) setTerritorio({ ...distritoValido }); }}>Iniciar questionário<ArrowRight size={18} aria-hidden="true" /></button> : revisao ? <>
-            <button type="button" className="questionario-botao-secundario" disabled={enviando} onClick={() => editar(perguntas.at(-1).id)}><ArrowLeft size={18} aria-hidden="true" />Voltar</button><button type="button" className="questionario-botao-principal" disabled={enviando} onClick={enviar}><Send size={18} aria-hidden="true" />{enviando ? 'Enviando...' : erro || envioIncerto ? 'Tentar enviar novamente' : 'Confirmar envio'}</button>
-          </> : <><button type="button" className="questionario-botao-secundario" onClick={() => setEtapa(etapa - 1)} disabled={etapa === 0}><ArrowLeft size={18} aria-hidden="true" />Voltar</button><button type="button" className="questionario-botao-principal" disabled={!respostaValida(pergunta, valor)} onClick={avancar}>{edicao ? 'Salvar e voltar à revisão' : pergunta.opcional ? 'Revisar respostas' : 'Continuar'}<ArrowRight size={18} aria-hidden="true" /></button></>}
+          {registro ? (
+            <button key="retornar" type="button" className="questionario-botao-principal" onClick={() => descartar(true)}>
+              <Map size={18} aria-hidden="true" /><span>Retornar ao mapa</span>
+            </button>
+          ) : !territorio ? (
+            <button key="iniciar" type="button" className="questionario-botao-principal" disabled={!distritoValido} onClick={() => { if (distritoValido) setTerritorio({ ...distritoValido }); }}>
+              <span>Iniciar questionário</span><ArrowRight size={18} aria-hidden="true" />
+            </button>
+          ) : revisao ? (
+            <>
+              <button key="revisao-voltar" type="button" className="questionario-botao-secundario" disabled={enviando} onClick={() => editar(perguntas.at(-1).id)}>
+                <ArrowLeft size={18} aria-hidden="true" /><span>Voltar</span>
+              </button>
+              <button key="revisao-enviar" type="button" className="questionario-botao-principal" disabled={enviando} onClick={enviar}>
+                <Send size={18} aria-hidden="true" /><span>{enviando ? 'Enviando...' : erro || envioIncerto ? 'Tentar enviar novamente' : 'Confirmar envio'}</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button key="etapa-voltar" type="button" className="questionario-botao-secundario" onClick={() => setEtapa(etapa - 1)} disabled={etapa === 0}>
+                <ArrowLeft size={18} aria-hidden="true" /><span>Voltar</span>
+              </button>
+              <button key="etapa-continuar" type="button" className="questionario-botao-principal" disabled={!respostaValida(pergunta, valor)} onClick={avancar}>
+                <span>{edicao ? 'Salvar e voltar à revisão' : pergunta.opcional ? 'Revisar respostas' : 'Continuar'}</span><ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </>
+          )}
         </footer>
       </section>
     </div>
