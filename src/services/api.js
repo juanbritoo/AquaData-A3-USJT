@@ -235,3 +235,9 @@ export function buscarIndicadoresParticipativos(idTerritorial, options = {}) {
     const parametros = new URLSearchParams({ id_territorial: idTerritorial });
     return requisicaoAPI('/api/v1/questionario/indicadores?' + parametros.toString(), options);
 }
+
+export function buscarComentarios({ limite = 20, deslocamento = 0, idTerritorial, signal } = {}) {
+    const parametros = new URLSearchParams({ limite: String(limite), deslocamento: String(deslocamento) });
+    if (idTerritorial) parametros.set('id_territorial', idTerritorial);
+    return requisicaoAPI('/api/v1/questionario/comentarios?' + parametros.toString(), { signal });
+}

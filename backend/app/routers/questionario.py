@@ -6,7 +6,7 @@ from psycopg.types.json import Jsonb
 from ..db import cursor
 from ..security import obter_usuario_atual
 from ..schemas import (
-    ErroAPI,
+    ComentariosLista, ErroAPI,
     QuestionarioEntradaV2, QuestionarioListaV2, QuestionarioRespostaV2,
 )
 
@@ -116,6 +116,57 @@ def consultar_questionarios(
             f"""
             SELECT r.id, r.id_territorial, t.nome AS nome_territorio, r.respostas,
                    r.versao_questionario, r.vinculo_territorial, r.criado_em
+            FROM resposta_questionario r
+            JOIN territorio t ON t.id_territorial = r.id_territorial
+            {where}
+            ORDER BY r.criado_em DESC, r.id DESC
+            LIMIT %s OFFSET %s
+            """,
+            (*parametros, limite, deslocamento),
+        )
+        itens = cur.fetchall()
+
+    return {"total": total, "limite": limite, "deslocamento": deslocamento, "itens": itens}
+
+
+@router.get(
+    "/api/v1/questionario/comentarios",
+    response_model=ComentariosLista,
+    summary="Lista os comentários opcionais deixados no questionário",
+    description=(
+        "Retorna somente as respostas em que a pessoa escreveu um comentario, da mais recente "
+        "para a mais antiga, com filtro territorial e paginacao. Nao inclui as respostas do "
+        "questionario nem dado de quem respondeu. Os textos sao livres e nao moderados."
+    ),
+    responses={
+        422: {"model": ErroAPI, "description": "Parâmetro inválido."},
+        503: {"model": ErroAPI, "description": "Banco de dados indisponível."},
+    },
+    tags=["Questionário"],
+)
+def consultar_comentarios(
+    id_territorial: Optional[str] = Query(
+        None, pattern=r"^[0-9]{9}$", description="Código IBGE (9 dígitos) do distrito."
+    ),
+    limite: int = Query(50, ge=1, le=200, description="Máximo de registros por página."),
+    deslocamento: int = Query(0, ge=0, description="Quantidade de registros a pular."),
+):
+    # Mesma definição de "tem comentário" usada em total_comentarios (indicadores_participativos.py).
+    filtros: list[str] = ["r.versao_questionario = 2", "r.comentario ~ '[^[:space:]]'"]
+    parametros: list = []
+    if id_territorial is not None:
+        filtros.append("r.id_territorial = %s")
+        parametros.append(id_territorial)
+    where = "WHERE " + " AND ".join(filtros)
+
+    with cursor() as cur:
+        cur.execute(f"SELECT count(*) AS total FROM resposta_questionario r {where}", tuple(parametros))
+        total = cur.fetchone()["total"]
+
+        cur.execute(
+            f"""
+            SELECT r.id, r.id_territorial, t.nome AS nome_territorio, r.vinculo_territorial,
+                   r.comentario, r.criado_em
             FROM resposta_questionario r
             JOIN territorio t ON t.id_territorial = r.id_territorial
             {where}

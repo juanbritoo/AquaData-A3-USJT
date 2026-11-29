@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Building2, ClipboardList, Layers, Map as MapIcon, MapPin, RotateCcw } from 'lucide-react';
+import { Building2, ClipboardList, FileChartColumn, Layers, Map as MapIcon, MapPin, RotateCcw } from 'lucide-react';
 
 import Map from "./components/Map/Map";
 import { CardIndicador } from "./components/IndicadoresDistrito";
@@ -9,6 +9,7 @@ import Questionario from "./components/Questionario/Questionario";
 import AuthModal from "./components/Auth/AuthModal";
 import ContaUsuario from "./components/Auth/ContaUsuario";
 import { useAuth } from "./auth/useAuth";
+import Relatorios from "./components/Relatorios/Relatorios";
 
 import logoImg from './logo_whiteVersion.png';
 import { buscarDistritos, buscarSaneamento } from "./services/api";
@@ -20,6 +21,7 @@ function App() {
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [mensagemLogin, setMensagemLogin] = useState("");
   const [abrirQuestionarioAposLogin, setAbrirQuestionarioAposLogin] = useState(false);
+  const [mostrarRelatorios, setMostrarRelatorios] = useState(false);
   const [distritoSelecionado, setDistritoSelecionado] = useState(null);
   const [dadosSaneamento, setDadosSaneamento] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -71,10 +73,8 @@ function App() {
     return () => controller.abort();
   }, []);
 
-  // ==========================================
-  // BUSCAR DADOS DE SANEAMENTO NA API
-  // ==========================================
-
+  // ===================================  // BUSCAR DADOS DE SANEAMENTO NA API
+  // ===================================
   useEffect(() => {
     buscarSaneamento("municipio")
       .then((dados) => {
@@ -89,10 +89,8 @@ function App() {
       });
   }, []);
 
-  // ==========================================
-  // LOGIN E PERMISSÕES
-  // ==========================================
-
+  // ===================================  // LOGIN E PERMISSÕES
+  // ===================================
   function abrirLogin() {
     setMensagemLogin("");
     setAbrirQuestionarioAposLogin(false);
@@ -120,10 +118,8 @@ function App() {
     if (abrirQuestionarioAposLogin) setMostrarQuestionario(true);
   }
 
-  // ==========================================
-  // RENDERIZAÇÃO
-  // ==========================================
-
+  // ===================================  // RENDERIZAÇÃO
+  // ===================================
   return (
     <div
       className="app-shell"
@@ -146,6 +142,14 @@ function App() {
           <div className="district-selector">
             <SeletorDistrito distritos={distritos} value={distritoSelecionado} onChange={setDistritoSelecionado} label="Selecione um distrito" loading={carregandoDistritos} error={erroDistritos} allowClear />
           </div>
+          <button
+            type="button"
+            className="reports-trigger"
+            onClick={() => setMostrarRelatorios(true)}
+          >
+            <FileChartColumn size={22} aria-hidden="true" />
+            Relatórios
+          </button>
           <button
             type="button"
             className="questionnaire-trigger"
@@ -276,6 +280,15 @@ function App() {
       {/* ====================================== */}
       {/* QUESTIONÁRIO */}
       {/* ====================================== */}
+
+      <Relatorios
+        aberto={mostrarRelatorios}
+        onFechar={() => setMostrarRelatorios(false)}
+        onVerDistrito={(distrito, aba) => {
+          selecionarNoMapa(distrito, aba);
+          setMostrarRelatorios(false);
+        }}
+      />
 
       <Questionario
         aberto={mostrarQuestionario && autenticado}
