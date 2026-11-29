@@ -120,6 +120,22 @@ class QuestionarioListaV2(BaseModel):
     itens: list[QuestionarioItemV2]
 
 
+class ComentarioQuestionario(BaseModel):
+    id: int
+    id_territorial: str
+    nome_territorio: str
+    vinculo_territorial: VinculoTerritorial
+    comentario: str
+    criado_em: datetime
+
+
+class ComentariosLista(BaseModel):
+    total: int
+    limite: int
+    deslocamento: int
+    itens: list[ComentarioQuestionario]
+
+
 class PeriodoParticipativo(BaseModel):
     data_inicio: date | None
     data_fim: date | None

@@ -1,12 +1,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Building2, ClipboardList, Layers, Map as MapIcon, MapPin, RotateCcw } from 'lucide-react';
+import { Building2, ClipboardList, FileChartColumn, Layers, Map as MapIcon, MapPin, RotateCcw } from 'lucide-react';
 
 import Map from "./components/Map/Map";
 import { CardIndicador } from "./components/IndicadoresDistrito";
 import PainelComparativo from "./components/PainelComparativo/PainelComparativo";
 import SeletorDistrito from "./components/SeletorDistrito/SeletorDistrito";
 import Questionario from "./components/Questionario/Questionario";
+import Relatorios from "./components/Relatorios/Relatorios";
 
 import logoImg from './logo_whiteVersion.png';
 import { buscarDistritos, buscarSaneamento } from "./services/api";
@@ -14,6 +15,7 @@ import "./App.css";
 
 function App() {
   const [mostrarQuestionario, setMostrarQuestionario] = useState(false);
+  const [mostrarRelatorios, setMostrarRelatorios] = useState(false);
   const [distritoSelecionado, setDistritoSelecionado] = useState(null);
   const [dadosSaneamento, setDadosSaneamento] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -109,6 +111,14 @@ function App() {
           <div className="district-selector">
             <SeletorDistrito distritos={distritos} value={distritoSelecionado} onChange={setDistritoSelecionado} label="Selecione um distrito" loading={carregandoDistritos} error={erroDistritos} allowClear />
           </div>
+          <button
+            type="button"
+            className="reports-trigger"
+            onClick={() => setMostrarRelatorios(true)}
+          >
+            <FileChartColumn size={22} aria-hidden="true" />
+            Relatórios
+          </button>
           <button
             type="button"
             className="questionnaire-trigger"
@@ -238,6 +248,15 @@ function App() {
       {/* ====================================== */}
       {/* QUESTIONÁRIO */}
       {/* ====================================== */}
+
+      <Relatorios
+        aberto={mostrarRelatorios}
+        onFechar={() => setMostrarRelatorios(false)}
+        onVerDistrito={(distrito, aba) => {
+          selecionarNoMapa(distrito, aba);
+          setMostrarRelatorios(false);
+        }}
+      />
 
       <Questionario
         aberto={mostrarQuestionario}

@@ -47,6 +47,7 @@ docker-compose up -d
 | `GET` | `/indicadores` | Lista o catálogo de indicadores. |
 | `POST` | `/api/v1/questionario` | Grava respostas do questionário participativo V2, sem pontuação ou classificação. |
 | `GET` | `/api/v1/questionario` | Consulta as respostas gravadas (filtro `id_territorial`, versão exclusivamente 2; paginação `limite`/`deslocamento`). |
+| `GET` | `/api/v1/questionario/comentarios` | Lista apenas os comentários opcionais preenchidos, sem as respostas (filtro `id_territorial`; paginação `limite`/`deslocamento`). |
 
 ## 🧪 Testes e encerramento
 
