@@ -137,7 +137,6 @@ CREATE INDEX IF NOT EXISTS idx_territorio_municipio ON territorio (id_municipio)
 CREATE INDEX IF NOT EXISTS idx_territorio_geom ON territorio USING GIST (geom);
 CREATE INDEX IF NOT EXISTS idx_valor_indicador_periodo ON valor_indicador (id_territorial, periodo, indicador);
 
-<<<<<<< HEAD
 -- Cadastro/login: contas de cidadãos (perfil "cadastrado"). Visitantes não têm registro.
 CREATE TABLE IF NOT EXISTS usuario (
     id_usuario BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -150,7 +149,8 @@ CREATE TABLE IF NOT EXISTS usuario (
 
 -- E-mail único sem diferenciar maiúsculas de minúsculas.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_email ON usuario (lower(email));
-=======
+
+
 -- BEGIN QUESTIONARIO MIGRATION
 -- Bloco canonico compartilhado pela instalacao completa e --questionario-only.
 -- Base V1 seguida de ALTERs: mesmos constraints em bancos novos e existentes.
@@ -201,4 +201,3 @@ COMMENT ON COLUMN resposta_questionario.vinculo_territorial IS
 COMMENT ON COLUMN resposta_questionario.respostas IS
     'Respostas da versao indicada: JSONB suporta categorias, numeros e null (nao aplicavel).';
 -- END QUESTIONARIO MIGRATION
->>>>>>> develop

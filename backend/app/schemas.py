@@ -2,13 +2,9 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Annotated, Any, Literal, Optional
 
-<<<<<<< HEAD
-from pydantic import BaseModel, EmailStr, Field, field_validator
-=======
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from .validacao_questionario import normalizar_comentario, validar_respostas_v2
->>>>>>> develop
 
 
 class ErroAPI(BaseModel):
@@ -57,7 +53,6 @@ class SaneamentoResponse(BaseModel):
     territorios: list[SaneamentoTerritorio]
 
 
-<<<<<<< HEAD
 class CadastroEntrada(BaseModel):
     nome: str = Field(min_length=2, max_length=100)
     email: EmailStr
@@ -87,7 +82,8 @@ class TokenResposta(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
     usuario: UsuarioSaida
-=======
+
+
 class VinculoTerritorial(str, Enum):
     MORADOR_MAIS_1_ANO = "morador_mais_1_ano"
     MORADOR_MENOS_1_ANO = "morador_menos_1_ano"
@@ -300,4 +296,3 @@ class CorrelacaoResposta(BaseModel):
     distritos: list[DistritoCorrelacao]
     aviso: str = ('Diferencas observadas em amostras voluntarias, nao comprovacao estatistica de irregularidades. '
                   'Questionarios nao representam pessoas ou domicilios unicos. Mesmo ano nao garante simultaneidade das coletas.')
->>>>>>> develop

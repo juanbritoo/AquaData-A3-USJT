@@ -2,7 +2,6 @@ const API_URL = (
     import.meta.env.VITE_API_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
 
-<<<<<<< HEAD
 // ==========================================
 // SESSÃO (token JWT)
 // ==========================================
@@ -60,16 +59,13 @@ export function registrarAoSessaoExpirar(callback) {
 
 // Opções próprias: `corpo` (objeto enviado como JSON) e `comToken` (padrão: true).
 // As demais opções vão direto para o fetch (method, signal...).
-async function requisicaoAPI(endpoint, { corpo, comToken = true, ...options } = {}) {
+async function requisicaoAPI(endpoint, { corpo, comToken = true, ...options } = {}, statusEsperado) {
     const headers = new Headers(options.headers);
     const token = comToken ? lerToken() : null;
 
     if (corpo !== undefined) headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
-=======
-async function requisicaoAPI(endpoint, options = {}, statusEsperado) {
->>>>>>> develop
     let resposta;
 
     try {
@@ -186,7 +182,6 @@ export function buscarDistritos(options = {}) {
     return requisicaoAPI("/distritos", options);
 }
 
-<<<<<<< HEAD
 // ==========================================
 // AUTENTICAÇÃO
 // ==========================================
@@ -210,12 +205,12 @@ export function entrarUsuario({ email, senha }) {
 export function buscarUsuarioAtual(options = {}) {
     return requisicaoAPI("/auth/me", options);
 }
-=======
+
+
 export async function enviarQuestionarioV2(payload) {
     const registro = await requisicaoAPI("/api/v1/questionario", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        corpo: payload,
     }, 201);
 
     if (!Number.isInteger(registro?.id) || registro.id <= 0 ||
@@ -240,4 +235,3 @@ export function buscarIndicadoresParticipativos(idTerritorial, options = {}) {
     const parametros = new URLSearchParams({ id_territorial: idTerritorial });
     return requisicaoAPI('/api/v1/questionario/indicadores?' + parametros.toString(), options);
 }
->>>>>>> develop

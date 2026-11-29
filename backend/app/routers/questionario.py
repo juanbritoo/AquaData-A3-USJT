@@ -1,9 +1,10 @@
 from typing import Annotated, Optional
 
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from psycopg.types.json import Jsonb
 
 from ..db import cursor
+from ..security import obter_usuario_atual
 from ..schemas import (
     ErroAPI,
     QuestionarioEntradaV2, QuestionarioListaV2, QuestionarioRespostaV2,
@@ -16,6 +17,7 @@ router = APIRouter()
     "/api/v1/questionario",
     response_model=QuestionarioRespostaV2,
     status_code=201,
+    dependencies=[Depends(obter_usuario_atual)],
     summary="Registra as respostas do questionário de um distrito",
     description=(
         "Versao 2: questionario participativo, sem pontuacao ou classificacao. "
@@ -23,6 +25,7 @@ router = APIRouter()
         "informar null nos sete campos domiciliares. Notas desconhecidas: null."
     ),
     responses={
+        401: {"model": ErroAPI, "description": "Autenticacao obrigatoria."},
         404: {"model": ErroAPI, "description": "Distrito não encontrado."},
         422: {"model": ErroAPI, "description": "Resposta, opção ou código de distrito inválido."},
         503: {"model": ErroAPI, "description": "Banco de dados indisponível."},

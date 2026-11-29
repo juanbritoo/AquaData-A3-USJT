@@ -6,7 +6,7 @@
 
 ## 🚀 Primeira execução
 
-No PowerShell, na raiz do repositório, crie o arquivo de configuração e abra-o para definir uma senha local em `POSTGRES_PASSWORD`:
+No PowerShell, na raiz do repositório, crie o arquivo de configuração e abra-o para definir uma senha local em `POSTGRES_PASSWORD` e uma chave de pelo menos 32 caracteres em `JWT_SECRET` (`JWT_EXPIRA_MINUTOS=60`):
 
 ```powershell
 Copy-Item backend/env.example backend/.env
@@ -20,13 +20,17 @@ Set-Location backend
 docker-compose up -d --build
 ```
 
-Aplique o esquema somente se ainda não tiver sido aplicado ao banco:
+Aplique o esquema tambem em bancos existentes para criar a tabela de usuarios; o script pode ser repetido sem excluir dados:
 
 ```powershell
 docker-compose exec api python seed/init_db.py
 ```
 
 O script lê `seed/schema.sql` e aplica alterações incrementais, sem apagar tabelas ou registros. O Compose aguarda o banco ficar saudável; os dados persistem no volume `pgdata`.
+
+O cadastro (`POST /auth/cadastro`) e o login (`POST /auth/login`) retornam um JWT.
+`GET /auth/me` valida a sessao. O envio do questionario exige `Authorization: Bearer <token>`.
+O botao Sair remove o token do navegador; o JWT vale 60 minutos por padrao.
 
 ## ▶️ Execução diária
 

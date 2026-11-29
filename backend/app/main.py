@@ -8,11 +8,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
 from .db import pool
-<<<<<<< HEAD
-from .routers import auth, distritos, health, saneamento
-=======
-from .routers import correlacao, distritos, health, indicadores_participativos, questionario, saneamento
->>>>>>> develop
+from .routers import auth, correlacao, distritos, health, indicadores_participativos, questionario, saneamento
 
 
 @asynccontextmanager
@@ -47,13 +43,9 @@ async def pool_indisponivel(_: Request, __: PoolTimeout):
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(saneamento.router)
-<<<<<<< HEAD
-app.include_router(distritos.router)
-=======
 app.include_router(distritos.router)
 app.include_router(questionario.router)
 
 app.include_router(indicadores_participativos.router)
 
 app.include_router(correlacao.router)
->>>>>>> develop
