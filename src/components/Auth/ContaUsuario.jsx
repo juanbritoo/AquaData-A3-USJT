@@ -1,4 +1,4 @@
-import { LogIn, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, UserRound } from "lucide-react";
 
 import { useAuth } from "../../auth/useAuth";
 import "./ContaUsuario.css";
@@ -22,15 +22,17 @@ export default function ContaUsuario({ onEntrar }) {
   }
 
   return (
-    <div className="conta-usuario">
-      <span className="conta-nome" title={usuario.email}>
+    <details className="conta-usuario conta-menu" onKeyDown={(e) => {
+      if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary').focus(); }
+    }}>
+      <summary className="conta-nome">
         <UserRound size={22} aria-hidden="true" />
-        {usuario.nome}
-      </span>
-      <button type="button" className="conta-botao" onClick={sair}>
-        <LogOut size={22} aria-hidden="true" />
-        Sair
+        <span>{usuario.nome}</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </summary>
+      <button type="button" className="conta-botao conta-sair" onClick={sair}>
+        <LogOut size={20} aria-hidden="true" />Sair
       </button>
-    </div>
+    </details>
   );
 }

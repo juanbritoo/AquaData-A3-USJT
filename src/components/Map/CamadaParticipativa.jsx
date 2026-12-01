@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ChevronDown, CircleCheck, CircleHelp, Info, Layers, MapPin, TriangleAlert, UsersRound } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleHelp, Info, Layers, LockKeyhole, MapPin, TriangleAlert, UsersRound } from 'lucide-react';
 import { Marker, Tooltip } from 'react-leaflet';
 import { DivIcon, DomEvent } from 'leaflet';
 import { buscarCorrelacao, eventosQuestionarioV2 } from '../../services/api';
@@ -165,8 +165,7 @@ function PinsParticipativos({ posicoes, onSelecionarDistrito, idSelecionado }) {
   </>;
 }
 
-export default function CamadaParticipativa({ distritos, onSelecionarDistrito, idSelecionado }) {
-  const [ativa, setAtiva] = useState(false);
+export default function CamadaParticipativa({ distritos, onSelecionarDistrito, idSelecionado, autenticado, ativa, onAlternar }) {
   const controle = useRef(null);
   const posicoes = useMemo(() => {
     const resultado = new Map();
@@ -181,7 +180,7 @@ export default function CamadaParticipativa({ distritos, onSelecionarDistrito, i
     DomEvent.disableScrollPropagation(controle.current);
   }, []);
   return <div ref={controle} className="participativa-controle">
-    <button type="button" className="participativa-toggle" aria-pressed={ativa} onClick={() => setAtiva((valor) => !valor)}><Layers size={20} aria-hidden="true" /><span>Percepção popular</span><span className="participativa-switch" aria-hidden="true" /></button>
+    <button type="button" className="participativa-toggle" aria-pressed={ativa} onClick={onAlternar}><Layers size={20} aria-hidden="true" /><span>Percepção popular</span>{!autenticado && <LockKeyhole size={14} aria-label="Requer login" />}<span className="participativa-switch" aria-hidden="true" /></button>
     {ativa && <PinsParticipativos idSelecionado={idSelecionado} posicoes={posicoes} onSelecionarDistrito={onSelecionarDistrito} />}
   </div>;
 }

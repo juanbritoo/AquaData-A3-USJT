@@ -61,6 +61,27 @@ export default function AuthProvider({ children }) {
     setUsuario(null);
   }, []);
 
+  // A API continua validando o JWT; o prazo local apenas fecha a interface ao expirar.
+  useEffect(() => {
+    if (!usuario) return;
+    let prazo = 0;
+    try {
+      const payload = lerToken()?.split('.')[1];
+      const exp = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).exp;
+      if (Number.isFinite(exp)) prazo = exp * 1000;
+    } catch { /* Token invalido: encerra a sessao. */ }
+    let timer;
+    const verificar = () => {
+      clearTimeout(timer);
+      const restante = prazo - Date.now();
+      if (restante <= 0) sair();
+      else timer = setTimeout(verificar, Math.min(restante, 2147483647));
+    };
+    timer = setTimeout(verificar, 0);
+    window.addEventListener('focus', verificar);
+    return () => { clearTimeout(timer); window.removeEventListener('focus', verificar); };
+  }, [usuario, sair]);
+
   const valor = useMemo(
     () => ({ usuario, autenticado: usuario !== null, carregando, entrar, cadastrar, sair }),
     [usuario, carregando, entrar, cadastrar, sair],

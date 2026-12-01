@@ -1,13 +1,14 @@
-﻿from typing import Annotated
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..correlacao import analisar
 from ..db import cursor
+from ..security import obter_usuario_atual
 from ..schemas import CorrelacaoResposta, ErroAPI
 from .indicadores_participativos import validar_periodo
 
-router = APIRouter(tags=['Analise comparativa territorial'])
+router = APIRouter(dependencies=[Depends(obter_usuario_atual)], tags=['Analise comparativa territorial'])
 
 
 @router.get('/api/v1/correlacao', response_model=CorrelacaoResposta,

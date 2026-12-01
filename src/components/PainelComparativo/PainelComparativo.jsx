@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
-import { CalendarDays, ChartNoAxesCombined, ChevronDown, CircleHelp, Database, Info, TriangleAlert, UsersRound } from 'lucide-react';
+import { CalendarDays, ChartNoAxesCombined, ChevronDown, CircleHelp, Database, Info, LockKeyhole, TriangleAlert, UsersRound } from 'lucide-react';
 import IndicadoresDistrito, { CabecalhoIndicador, IconeIndicador } from '../IndicadoresDistrito';
 import { perguntasV2 } from '../Questionario/perguntasV2';
 import { buscarCorrelacao, buscarIndicadoresParticipativos, eventosQuestionarioV2 } from '../../services/api';
@@ -168,7 +168,7 @@ function Consulta({ idTerritorial, aba }) {
   return aba === 'popular' ? <Percepcao dados={consulta.dados} /> : <Comparacao dados={consulta.dados} />;
 }
 
-export default function PainelComparativo({ idTerritorial, aba, onMudarAba }) {
+export default function PainelComparativo({ idTerritorial, aba, onMudarAba, autenticado }) {
   function navegar(evento, indice) {
     let destino;
     if (evento.key === 'ArrowRight') destino = (indice + 1) % ABAS.length;
@@ -182,7 +182,7 @@ export default function PainelComparativo({ idTerritorial, aba, onMudarAba }) {
   }
   return <section className="painel-comparativo" aria-label="Diagnóstico territorial">
     <div className="comparativo-abas" role="tablist" aria-label="Dados do distrito">
-      {ABAS.map(([id, titulo, curto, Icone], indice) => <button key={id} type="button" role="tab" id={`aba-${id}`} aria-label={titulo} aria-controls={`conteudo-${id}`} aria-selected={aba === id} tabIndex={aba === id ? 0 : -1} onKeyDown={(e) => navegar(e, indice)} onClick={() => onMudarAba(id)}><Icone size={16} aria-hidden="true" /><span>{curto}</span></button>)}
+      {ABAS.map(([id, titulo, curto, Icone], indice) => <button key={id} type="button" role="tab" id={`aba-${id}`} aria-label={titulo} aria-controls={`conteudo-${id}`} aria-selected={aba === id} tabIndex={aba === id ? 0 : -1} onKeyDown={(e) => navegar(e, indice)} onClick={() => onMudarAba(id)}><Icone size={16} aria-hidden="true" /><span>{curto}</span>{id !== 'oficiais' && !autenticado && <LockKeyhole size={12} aria-label="Requer login" />}</button>)}
     </div>
     <div role="tabpanel" id={`conteudo-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0}>
       {aba === 'oficiais' ? <IndicadoresDistrito key={idTerritorial} idTerritorial={idTerritorial} /> : <>

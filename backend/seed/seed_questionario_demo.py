@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import random
+import secrets
 import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -17,7 +18,13 @@ from psycopg.types.json import Jsonb
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.indicadores_participativos import PRINCIPAIS
 from app.schemas import QuestionarioEntradaV2
+from app.security import gerar_hash_senha
 from app.validacao_questionario import CAMPOS_DOMICILIARES
+
+# Contas ficticias inativas, IDs reservados; nenhuma senha compartilhada.
+USUARIOS_DEMO = ((-20000001, 'Ana Simulada', 'demo.ana@example.com'),
+                 (-20000002, 'Bruno Ficticio', 'demo.bruno@example.com'),
+                 (-20000003, 'Clara Exemplo', 'demo.clara@example.com'))
 
 FUSO = ZoneInfo('America/Sao_Paulo')
 ID_MIN, ID_MAX = -10006999, -10000000
@@ -112,11 +119,27 @@ def executar(aplicar):
                     raise ValueError('ID reservado ocupado por conteúdo diferente. Operação cancelada sem sobrescrever dados.')
             ids_existentes = {r['id'] for r in existentes}
             novos = [r for r in registros if r['id'] not in ids_existentes]
+            for id_usuario, nome, email in USUARIOS_DEMO:
+                cur.execute("SELECT id_usuario, nome, email, ativo FROM usuario WHERE id_usuario=%s OR lower(email)=%s", (id_usuario, email))
+                encontrados = cur.fetchall()
+                if encontrados and encontrados != [dict(id_usuario=id_usuario, nome=nome, email=email, ativo=False)]:
+                    raise ValueError('Conta demonstrativa em conflito. Nenhum usuario sera alterado.')
+                if aplicar and not encontrados:
+                    cur.execute("INSERT INTO usuario (id_usuario,nome,email,senha_hash,ativo) OVERRIDING SYSTEM VALUE VALUES (%s,%s,%s,%s,FALSE)",
+                                (id_usuario, nome, email, gerar_hash_senha(secrets.token_urlsafe(32))))
+            autores = {r['id']: USUARIOS_DEMO[i % len(USUARIOS_DEMO)][0] for i, r in enumerate(registros)}
+            cur.execute("SELECT id,id_usuario FROM resposta_questionario WHERE id BETWEEN %s AND %s", (ID_MIN, ID_MAX))
+            for r in cur.fetchall():
+                if r['id_usuario'] is not None and r['id_usuario'] != autores[r['id']]:
+                    raise ValueError('Autor diferente no lote. Operacao cancelada.')
             if aplicar:
+                # Apenas registros cuja identidade e conteudo completos foram conferidos acima.
+                for r in existentes:
+                    cur.execute("UPDATE resposta_questionario SET id_usuario=%s WHERE id=%s AND id_usuario IS NULL", (autores[r['id']], r['id']))
                 for r in novos:
                     cur.execute("""INSERT INTO resposta_questionario (id,id_territorial,versao_questionario,vinculo_territorial,
-                        respostas,comentario,pontuacao,nivel_saneamento,criado_em) VALUES (%s,%s,2,%s,%s,%s,NULL,NULL,%s)""",
-                        (r['id'], r['id_territorial'], r['vinculo_territorial'], Jsonb(r['respostas']), r['comentario'], r['criado_em']))
+                        respostas,comentario,pontuacao,nivel_saneamento,criado_em,id_usuario) VALUES (%s,%s,2,%s,%s,%s,NULL,NULL,%s,%s)""",
+                        (r['id'], r['id_territorial'], r['vinculo_territorial'], Jsonb(r['respostas']), r['comentario'], r['criado_em'], autores[r['id']]))
     return dict(modo='apply' if aplicar else 'dry-run', lote_demonstrativo=SEMENTE,
                 planejados=len(registros), existentes=len(existentes), novos=len(novos),
                 aviso='Dados fictícios identificados pelos IDs reservados. Os status dependem das referências e participações existentes; nenhuma fonte será alterada.')

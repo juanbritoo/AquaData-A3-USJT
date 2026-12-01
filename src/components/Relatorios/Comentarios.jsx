@@ -111,6 +111,10 @@ export default function Comentarios({ tentativa }) {
             <ul className="relatorios-lista-comentarios">
               {resultado.itens.map((item) => (
                 <li key={item.id} className="relatorios-comentario">
+                  <div className="relatorios-comentario-autor">
+                    <span className="relatorios-avatar" aria-hidden="true">{item.autor_iniciais || '?'}</span>
+                    <strong>{item.autor_nome || 'Autor não identificado'}</strong>
+                  </div>
                   <div className="relatorios-comentario-topo">
                     <strong>{item.nome_territorio}</strong>
                     {Object.hasOwn(VINCULOS, item.vinculo_territorial) && (

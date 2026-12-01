@@ -10,14 +10,13 @@ from ..schemas import (
     QuestionarioEntradaV2, QuestionarioListaV2, QuestionarioRespostaV2,
 )
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(obter_usuario_atual)])
 
 
 @router.post(
     "/api/v1/questionario",
     response_model=QuestionarioRespostaV2,
     status_code=201,
-    dependencies=[Depends(obter_usuario_atual)],
     summary="Registra as respostas do questionário de um distrito",
     description=(
         "Versao 2: questionario participativo, sem pontuacao ou classificacao. "
@@ -51,7 +50,7 @@ def registrar_questionario(entrada: Annotated[
             }, "comentario": "Relato opcional",
         }},
     }),
-]):
+], usuario: dict = Depends(obter_usuario_atual)):
     respostas = entrada.respostas.model_dump()
     with cursor() as cur:
         cur.execute(
@@ -66,13 +65,13 @@ def registrar_questionario(entrada: Annotated[
             """
             INSERT INTO resposta_questionario
                 (id_territorial, respostas, versao_questionario, vinculo_territorial,
-                 comentario, pontuacao, nivel_saneamento)
-            VALUES (%s, %s, 2, %s, %s, NULL, NULL)
+                 comentario, pontuacao, nivel_saneamento, id_usuario)
+            VALUES (%s, %s, 2, %s, %s, NULL, NULL, %s)
             RETURNING id, id_territorial, respostas, versao_questionario,
                       vinculo_territorial, comentario, criado_em
             """,
             (entrada.id_territorial, Jsonb(respostas),
-             entrada.vinculo_territorial.value, entrada.comentario),
+             entrada.vinculo_territorial.value, entrada.comentario, usuario["id_usuario"]),
         )
         registro = cur.fetchone()
 
@@ -136,7 +135,7 @@ def consultar_questionarios(
     description=(
         "Retorna somente as respostas em que a pessoa escreveu um comentario, da mais recente "
         "para a mais antiga, com filtro territorial e paginacao. Nao inclui as respostas do "
-        "questionario nem dado de quem respondeu. Os textos sao livres e nao moderados."
+        "questionario nem dados privados; inclui apenas nome abreviado e iniciais do autor. Os textos sao livres e nao moderados."
     ),
     responses={
         422: {"model": ErroAPI, "description": "Parâmetro inválido."},
@@ -166,9 +165,10 @@ def consultar_comentarios(
         cur.execute(
             f"""
             SELECT r.id, r.id_territorial, t.nome AS nome_territorio, r.vinculo_territorial,
-                   r.comentario, r.criado_em
+                   r.comentario, r.criado_em, u.nome AS nome_autor
             FROM resposta_questionario r
             JOIN territorio t ON t.id_territorial = r.id_territorial
+            LEFT JOIN usuario u ON u.id_usuario = r.id_usuario
             {where}
             ORDER BY r.criado_em DESC, r.id DESC
             LIMIT %s OFFSET %s
@@ -176,5 +176,10 @@ def consultar_comentarios(
             (*parametros, limite, deslocamento),
         )
         itens = cur.fetchall()
+
+    for item in itens:
+        partes = (item.pop("nome_autor") or "").split()
+        item["autor_nome"] = (partes[0] + (f" {partes[-1][0]}." if len(partes) > 1 else "")) if partes else "Autor não identificado"
+        item["autor_iniciais"] = (partes[0][0] + (partes[-1][0] if len(partes) > 1 else "")).upper() if partes else "?"
 
     return {"total": total, "limite": limite, "deslocamento": deslocamento, "itens": itens}

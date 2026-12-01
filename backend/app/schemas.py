@@ -152,6 +152,8 @@ class QuestionarioListaV2(BaseModel):
 
 
 class ComentarioQuestionario(BaseModel):
+    autor_nome: str
+    autor_iniciais: str
     id: int
     id_territorial: str
     nome_territorio: str

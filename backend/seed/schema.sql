@@ -137,6 +137,7 @@ CREATE INDEX IF NOT EXISTS idx_territorio_municipio ON territorio (id_municipio)
 CREATE INDEX IF NOT EXISTS idx_territorio_geom ON territorio USING GIST (geom);
 CREATE INDEX IF NOT EXISTS idx_valor_indicador_periodo ON valor_indicador (id_territorial, periodo, indicador);
 
+-- BEGIN USUARIO MIGRATION
 -- Cadastro/login: contas de cidadãos (perfil "cadastrado"). Visitantes não têm registro.
 CREATE TABLE IF NOT EXISTS usuario (
     id_usuario BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -149,6 +150,7 @@ CREATE TABLE IF NOT EXISTS usuario (
 
 -- E-mail único sem diferenciar maiúsculas de minúsculas.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_email ON usuario (lower(email));
+-- END USUARIO MIGRATION
 
 
 -- BEGIN QUESTIONARIO MIGRATION
@@ -200,4 +202,14 @@ COMMENT ON COLUMN resposta_questionario.vinculo_territorial IS
     'Vinculo declarado com o distrito; NULL no legado. Categorias serao definidas no contrato V2.';
 COMMENT ON COLUMN resposta_questionario.respostas IS
     'Respostas da versao indicada: JSONB suporta categorias, numeros e null (nao aplicavel).';
+-- Novos envios pertencem ao usuario autenticado; respostas antigas permanecem NULL.
+ALTER TABLE resposta_questionario ADD COLUMN IF NOT EXISTS id_usuario BIGINT;
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'resposta_questionario'::regclass
+                     AND conname = 'fk_resposta_questionario_usuario') THEN
+        ALTER TABLE resposta_questionario ADD CONSTRAINT fk_resposta_questionario_usuario
+            FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario);
+    END IF;
+END $$;
 -- END QUESTIONARIO MIGRATION
