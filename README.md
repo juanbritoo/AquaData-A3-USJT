@@ -1,4 +1,3 @@
-
 # 🌎 GeoSaneamento
 
 O GeoSaneamento é uma aplicação web desenvolvida como parte do projeto acadêmico A3 da Universidade São Judas Tadeu (USJT), alinhada ao Objetivo de Desenvolvimento Sustentável 6 (ODS 6) — Água Potável e Saneamento.
@@ -104,15 +103,26 @@ Configure as variáveis de ambiente conforme o exemplo:
 ```env
 POSTGRES_DB=geosaneamento
 POSTGRES_USER=geosaneamento
-POSTGRES_PASSWORD=sua_senha_local
+POSTGRES_PASSWORD=troque_esta_senha_local
 POSTGRES_PORT=5432
 API_PORT=8000
 CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+
+JWT_SECRET=troque_esta_chave_local_por_uma_aleatoria_32_caracteres
+JWT_EXPIRA_MINUTOS=60
 ```
 
-Defina uma senha local em `POSTGRES_PASSWORD`, salve e feche o arquivo.
+Antes de salvar o arquivo:
 
-> Caso o banco já esteja configurado, mantenha as credenciais existentes.
+- Defina uma senha local em `POSTGRES_PASSWORD`.
+- Defina uma chave secreta aleatória com pelo menos 32 caracteres em `JWT_SECRET`.
+- Mantenha `JWT_EXPIRA_MINUTOS=60` para estabelecer o tempo de validade dos tokens de autenticação.
+
+Salve e feche o arquivo.
+
+> Caso o banco já esteja configurado, mantenha as credenciais existentes e adicione as variáveis de autenticação caso ainda não estejam presentes.
+
+> O arquivo `.env` contém informações sensíveis e não deve ser compartilhado ou versionado no GitHub.
 
 ### 4. Instalar as dependências do frontend
 
@@ -156,33 +166,57 @@ Esse comando inicializa a estrutura do banco de dados, incluindo as tabelas, rel
 
 **Diretório: backend/**
 
-Defina o caminho dos arquivos de carga:
+Copie os arquivos de carga para o container da API:
 
 ```powershell
-$seedPath = (Resolve-Path ./seed).Path
+docker compose cp seed/load_db.py api:/app/seed/load_db.py
+docker compose cp seed/distritos.csv api:/app/seed/distritos.csv
+docker compose cp seed/indicador_catalogo.csv api:/app/seed/indicador_catalogo.csv
+docker compose cp seed/valor_indicador_json.csv api:/app/seed/valor_indicador_json.csv
+docker compose cp seed/sidra_municipio_sp.csv api:/app/seed/sidra_municipio_sp.csv
+docker compose cp seed/distritos.geojson api:/app/seed/distritos.geojson
+docker compose cp seed/seed_questionario_demo.py api:/app/seed/seed_questionario_demo.py
 ```
 
 Verifique os dados antes de realizar a carga:
 
 ```powershell
-docker compose run --rm --no-deps -v "${seedPath}:/app/seed:ro" api python seed/load_db.py --check-only
+docker compose exec api python seed/load_db.py --check-only
 ```
 
 Caso não sejam identificados conflitos, execute a carga:
 
 ```powershell
-docker compose run --rm --no-deps -v "${seedPath}:/app/seed:ro" api python seed/load_db.py
+docker compose exec api python seed/load_db.py
+```
+
+Carregue os usuários fictícios e as respostas demonstrativas do questionário participativo:
+
+```powershell
+docker compose exec api python seed/seed_questionario_demo.py --apply
+```
+
+Após a conclusão da carga, reinicie a API:
+
+```powershell
+docker compose restart api
 ```
 
 Esse procedimento realiza a carga dos seguintes dados:
 
-- Distritos do município de São Paulo.
+- 96 distritos do município de São Paulo.
 - Catálogo de indicadores de saneamento.
 - Valores dos indicadores distritais.
 - Indicadores municipais provenientes do IBGE/SIDRA.
 - Geometrias territoriais utilizadas no mapa.
+- Indicadores simulados de saneamento.
+- 3 usuários fictícios inativos.
+- 564 respostas demonstrativas do questionário participativo.
+- 141 comentários demonstrativos.
 
-Os registros existentes são preservados, desde que não apresentem conflitos com os dados da carga.
+Os dados carregados também permitem a visualização e utilização das funcionalidades de percepção popular, análise comparativa, cruzamento de evidências e participação popular no mapa.
+
+Os registros existentes são preservados. Caso sejam identificados conflitos durante a carga, interrompa o procedimento e verifique os dados antes de continuar.
 
 ### 8. Inicializar o frontend
 
