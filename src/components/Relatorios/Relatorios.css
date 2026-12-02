@@ -183,3 +183,6 @@
 .relatorios-vinculo { padding: 1px 9px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 12px; }
 .relatorios-comentario-texto { max-width: 76ch; margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--color-primary-light); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
 .relatorios-nota.erro-inline { margin: 0; color: var(--color-error); }
+
+.relatorios-comentario-autor { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+.relatorios-avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary); font-size: 12px; font-weight: 600; flex-shrink: 0; }

@@ -6,12 +6,14 @@ import EscalaAvaliacao from './EscalaAvaliacao';
 import RevisaoRespostas from './RevisaoRespostas';
 import SeletorDistrito from '../SeletorDistrito/SeletorDistrito';
 import './Questionario.css';
+import { useAuth } from '../../auth/useAuth';
 
 export default function Questionario({ aberto, ...props }) {
   return aberto ? <FormularioQuestionario {...props} /> : null;
 }
 
 function FormularioQuestionario({ onFechar, distritos = [], distritoSelecionado = null }) {
+  const { usuario } = useAuth();
   const [distritoQuestionario, setDistritoQuestionario] = useState(distritoSelecionado);
   const [edicao, setEdicao] = useState(false);
   const [territorio, setTerritorio] = useState(null);
@@ -174,7 +176,7 @@ function FormularioQuestionario({ onFechar, distritos = [], distritoSelecionado 
     <div className="questionario-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) descartar(true); }}>
       <section ref={modalRef} className="questionario-modal" role="dialog" aria-modal="true" aria-labelledby="questionario-titulo" onKeyDown={teclado}>
         <header className="questionario-header">
-          <div className="questionario-identidade"><img className="questionario-icone" src="/icon_gota.png" alt="" /><div><h2 id="questionario-titulo">Diagnóstico participativo</h2><p>Sua experiência importa</p></div></div>
+          <div className="questionario-identidade"><img className="questionario-icone" src="/icon_gota.png" alt="" /><div><h2 id="questionario-titulo">Diagnóstico participativo</h2><p>Respondendo como {usuario?.nome}</p></div></div>
           <button type="button" className="questionario-fechar" disabled={enviando} onClick={() => descartar(true)} aria-label="Fechar questionário"><X size={20} aria-hidden="true" /></button>
         </header>
         <div className="questionario-conteudo" ref={conteudoRef}>
@@ -206,7 +208,7 @@ function FormularioQuestionario({ onFechar, distritos = [], distritoSelecionado 
                 })}
               </div>}
               {pergunta.tipo === 'nota' && <EscalaAvaliacao value={valor} onChange={(nota) => selecionar(pergunta.id, nota)} minLabel={pergunta.minimo} maxLabel={pergunta.maximo} labelId="questionario-pergunta-titulo" disabled={enviando} />}
-              {pergunta.tipo === 'texto' && <><p id="questionario-comentario-ajuda">Opcional. Não inclua nomes, endereços completos ou informações pessoais.</p><textarea aria-labelledby="questionario-pergunta-titulo" aria-describedby="questionario-comentario-ajuda questionario-contador" rows={5} maxLength={pergunta.limite} value={valor ?? ''} placeholder={pergunta.placeholder} onChange={(e) => selecionar(pergunta.id, e.target.value)} /><p id="questionario-contador" className="questionario-contador" aria-live="polite"><span>{`${[...(valor ?? '')].length} / ${pergunta.limite} caracteres`}</span></p></>}
+              {pergunta.tipo === 'texto' && <><p id="questionario-comentario-ajuda">Opcional. Seu comentário poderá aparecer nos relatórios com seu primeiro nome e a inicial do sobrenome. Não inclua endereços completos ou outras informações pessoais.</p><textarea aria-labelledby="questionario-pergunta-titulo" aria-describedby="questionario-comentario-ajuda questionario-contador" rows={5} maxLength={pergunta.limite} value={valor ?? ''} placeholder={pergunta.placeholder} onChange={(e) => selecionar(pergunta.id, e.target.value)} /><p id="questionario-contador" className="questionario-contador" aria-live="polite"><span>{`${[...(valor ?? '')].length} / ${pergunta.limite} caracteres`}</span></p></>}
             </div>}
           </>}
         </div>

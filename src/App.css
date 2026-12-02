@@ -555,3 +555,24 @@
 .cobertura-legenda p { margin: 8px 0 0; line-height: 1.4; }
 @media (max-width: 900px) { .cobertura-legenda-conteudo { max-height: 70px; } }
 @media (prefers-reduced-motion: reduce) { .map-area .district-polygon, .cobertura-legenda summary svg { transition: none; } }
+
+/* Navegacao e conta conservam a identidade do cabecalho. */
+.app-header .app-navigation { display: flex; align-items: center; gap: 6px; padding-left: 20px; border-left: 1px solid rgb(255 255 255 / 35%); }
+.app-nav-item { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.app-nav-item:hover, .app-nav-item[aria-current="page"] { background: rgb(255 255 255 / 18%); }
+.app-header-actions { padding-left: 20px; border-left: 1px solid rgb(255 255 255 / 35%); }
+@media (max-width: 1100px) {
+  .app-header { gap: 12px; }
+  .app-header .app-navigation { margin-left: auto; }
+  .app-header-actions { width: 100%; justify-content: flex-end; border-left: 0; padding-left: 0; }
+}
+@media (max-width: 640px) {
+  .app-header { display: flex; }
+  .app-header .app-logo { width: min(200px, 100%); }
+  .app-header .app-navigation { width: 100%; margin: 0; padding: 0; border-left: 0; justify-content: space-between; flex-wrap: wrap; }
+  .app-nav-item { gap: 5px; padding: 8px 6px; font-size: 13px; }
+  .app-nav-item > svg:first-child { width: 18px; }
+  .app-header-actions { display: flex; gap: 10px; }
+  .app-header-actions .district-selector { width: auto; flex: 1; }
+  .app-header-actions .conta-nome { max-width: 9rem; }
+}

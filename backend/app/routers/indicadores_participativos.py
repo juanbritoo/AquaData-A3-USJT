@@ -1,13 +1,14 @@
-﻿from datetime import date
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..db import cursor
+from ..security import obter_usuario_atual
 from ..indicadores_participativos import agregar_indicadores, agregar_resumo
 from ..schemas import ErroAPI, IndicadoresParticipativosResposta, ResumoTerritorialParticipativo
 
-router = APIRouter(tags=['Indicadores participativos'])
+router = APIRouter(dependencies=[Depends(obter_usuario_atual)], tags=['Indicadores participativos'])
 
 
 def validar_periodo(

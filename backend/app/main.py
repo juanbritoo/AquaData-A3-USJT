@@ -1,4 +1,3 @@
-
 import os
 from contextlib import asynccontextmanager
 
@@ -9,7 +8,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
 from .db import pool
-from .routers import correlacao, distritos, health, indicadores_participativos, questionario, saneamento
+from .routers import auth, correlacao, distritos, health, indicadores_participativos, questionario, saneamento
 
 
 @asynccontextmanager
@@ -42,6 +41,7 @@ async def pool_indisponivel(_: Request, __: PoolTimeout):
 
 # Rotas registradas nos módulos por responsabilidade.
 app.include_router(health.router)
+app.include_router(auth.router)
 app.include_router(saneamento.router)
 app.include_router(distritos.router)
 app.include_router(questionario.router)

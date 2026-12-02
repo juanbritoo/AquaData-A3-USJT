@@ -226,7 +226,7 @@ function AjustarMapa({ geojson }) {
 
 function Map({
   distritoSelecionado,
-  onSelecionarDistrito
+  onSelecionarDistrito, autenticado, camadaPopular, onAlternarCamada
 }) {
   const [distritos, setDistritos] = useState(null);
   const [erroMapa, setErroMapa] = useState("");
@@ -332,7 +332,7 @@ function Map({
               onSelecionarDistrito={onSelecionarDistrito}
             />
 
-            <CamadaParticipativa idSelecionado={distritoSelecionado?.id_territorial} distritos={distritos} onSelecionarDistrito={onSelecionarDistrito} />
+            <CamadaParticipativa autenticado={autenticado} ativa={camadaPopular} onAlternar={onAlternarCamada} idSelecionado={distritoSelecionado?.id_territorial} distritos={distritos} onSelecionarDistrito={onSelecionarDistrito} />
 
             <AjustarMapa geojson={distritos} />
 

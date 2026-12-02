@@ -19,7 +19,8 @@ def read_schema(questionario_only: bool = False) -> str:
         end = "-- END QUESTIONARIO MIGRATION"
         if schema.count(start) != 1 or schema.count(end) != 1:
             raise ValueError("Bloco canonico do questionario ausente ou duplicado")
-        schema = schema.split(start, 1)[1].split(end, 1)[0]
+        usuarios = schema.split("-- BEGIN USUARIO MIGRATION", 1)[1].split("-- END USUARIO MIGRATION", 1)[0]
+        schema = usuarios + schema.split(start, 1)[1].split(end, 1)[0]
     return schema
 
 
